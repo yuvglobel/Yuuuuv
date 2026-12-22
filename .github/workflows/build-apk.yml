@@ -1,0 +1,126 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build yuuuuv.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare web assets in www/ (supports flat or folder layout)
+        run: |
+          rm -rf www
+          mkdir -p www/css www/js/views
+          cp index.html manifest.webmanifest sw.js icon.svg icon-maskable.svg icon-192.png icon-512.png www/
+          if [ -d css ]; then
+            cp -r css/* www/css/
+          else
+            cp styles.css www/css/styles.css
+          fi
+          if [ -d js ]; then
+            cp -r js/* www/js/
+          else
+            cp util.js icons.js art.js qr.js filters.js store.js ui.js app.js www/js/
+            cp home.js explore.js reels.js inbox.js profile.js create.js notifications.js settings.js handler.js sparks.js auth.js www/js/views/
+          fi
+          ls -R www
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Generate native Android project
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply yuuuuv icon, theme & camera permissions
+        run: |
+          python3 - << 'PY'
+          import os, shutil
+
+          res = 'android/app/src/main/res'
+          anydpi = os.path.join(res, 'mipmap-anydpi-v26')
+          if os.path.isdir(anydpi):
+              shutil.rmtree(anydpi)
+
+          for d in ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi']:
+              target = os.path.join(res, d)
+              os.makedirs(target, exist_ok=True)
+              src = 'icon-512.png' if d in ('mipmap-xxhdpi', 'mipmap-xxxhdpi') else 'icon-192.png'
+              for name in ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']:
+                  shutil.copyfile(src, os.path.join(target, name))
+
+          manifest_path = 'android/app/src/main/AndroidManifest.xml'
+          with open(manifest_path, 'r', encoding='utf-8') as f:
+              txt = f.read()
+          perms = [
+              '<uses-permission android:name="android.permission.CAMERA" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+          ]
+          insert = ''
+          for p in perms:
+              if p not in txt:
+                  insert += '    ' + p + '\n'
+          if insert:
+              txt = txt.replace('</manifest>', insert + '</manifest>')
+          if 'usesCleartextTraffic' not in txt:
+              txt = txt.replace('<application', '<application android:usesCleartextTraffic="true"')
+          with open(manifest_path, 'w', encoding='utf-8') as f:
+              f.write(txt)
+          print('Patched Android icons & manifest successfully.')
+          PY
+
+      - name: Build signed debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK to yuuuuv.apk
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/yuuuuv.apk
+          ls -lh dist/yuuuuv.apk
+
+      - name: Upload yuuuuv.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuuuuv-apk
+          path: dist/yuuuuv.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: latest
+          name: "yuuuuv Android APK (Latest)"
+          body: |
+            Direct Android APK build of **yuuuuv** (`from yuvindia`).
+            Download `yuuuuv.apk` below, open it on your Android phone, allow *Install unknown apps* if prompted, and install!
+          files: dist/yuuuuv.apk
+          make_latest: "true"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

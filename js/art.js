@@ -245,5 +245,131 @@
     ctx.globalAlpha = 1;
   }
 
-  window.YuArt = { hashStr, rng, drawAvatar, drawArt, COLOR_PALS, AVATAR_TONES };
+  function wrapText(ctx, text, maxW, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? cur + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length >= maxLines - 1) {
+          const rest = words.slice(i).join(' ');
+          lines.push(rest.length > 26 ? rest.slice(0, 24) + '…' : rest);
+          return lines;
+        }
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawPoster(canvas, seed, w, h, opts) {
+    opts = opts || {};
+    drawArt(canvas, seed, w, h);
+    const W = canvas.width, H = canvas.height;
+    const ctx = canvas.getContext('2d');
+    const kind = opts.kind || 'india';
+    const title = opts.title || '';
+    const sub = opts.sub || '';
+    const tag = (opts.tag || (kind === 'comedy' ? 'COMEDY' : kind === 'civic' ? 'CIVIC PULSE' : 'INDIA')).toUpperCase();
+
+    // Rich dark scrim for ultra-crisp editorial readability
+    const scrim = ctx.createLinearGradient(0, 0, 0, H);
+    if (kind === 'civic') {
+      scrim.addColorStop(0, 'rgba(8,14,28,0.68)');
+      scrim.addColorStop(0.55, 'rgba(8,14,28,0.42)');
+      scrim.addColorStop(1, 'rgba(6,10,20,0.88)');
+    } else if (kind === 'comedy') {
+      scrim.addColorStop(0, 'rgba(18,8,22,0.28)');
+      scrim.addColorStop(0.5, 'rgba(12,6,18,0.46)');
+      scrim.addColorStop(1, 'rgba(10,4,14,0.84)');
+    } else {
+      scrim.addColorStop(0, 'rgba(0,0,0,0.18)');
+      scrim.addColorStop(0.5, 'rgba(0,0,0,0.22)');
+      scrim.addColorStop(1, 'rgba(0,0,0,0.78)');
+    }
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle editorial frame accent for Civic / News cards
+    if (kind === 'civic') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = Math.max(2, W * 0.004);
+      const pad = Math.round(W * 0.055);
+      ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+      // Decorative mini bar-chart graphic in top-right corner
+      const bx = W - pad - W * 0.19, by = pad + H * 0.055;
+      [0.45, 0.78, 0.56, 0.92, 0.68].forEach((val, idx) => {
+        ctx.fillStyle = idx === 3 ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.34)';
+        const bw = W * 0.025, bh = H * 0.11 * val;
+        ctx.fillRect(bx + idx * (bw + W * 0.01), by + H * 0.11 - bh, bw, bh);
+      });
+    }
+
+    // Playful oversized quote marks for Comedy cards
+    if (kind === 'comedy') {
+      ctx.font = '900 ' + Math.round(W * 0.28) + 'px Georgia, serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('“', W * 0.06, H * 0.05);
+    }
+
+    // Pill tag at top-left
+    const padX = Math.round(W * 0.075);
+    const padY = Math.round(H * 0.085);
+    ctx.font = '800 ' + Math.round(W * 0.032) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const tw = ctx.measureText(tag).width;
+    const ph = Math.round(W * 0.066);
+    const pw = tw + Math.round(W * 0.056);
+    ctx.fillStyle = kind === 'civic' ? 'rgba(255,255,255,0.94)' : 'rgba(0,0,0,0.58)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(padX, padY, pw, ph, ph / 2);
+    else ctx.rect(padX, padY, pw, ph);
+    ctx.fill();
+    ctx.fillStyle = kind === 'civic' ? '#0b1220' : '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, padX + Math.round(W * 0.028), padY + ph / 2 + 1);
+
+    // Bold headline center/lower
+    if (title) {
+      const fSize = Math.round(W * (kind === 'comedy' ? 0.076 : 0.064));
+      ctx.font = '900 ' + fSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = Math.round(W * 0.025);
+      const lines = wrapText(ctx, title, W - padX * 2, 4);
+      const lh = Math.round(fSize * 1.16);
+      const blockH = lines.length * lh;
+      let startY = kind === 'comedy' ? Math.round((H - blockH) * 0.48) : Math.round(H - blockH - H * 0.19);
+      lines.forEach((ln, i) => ctx.fillText(ln, padX, startY + i * lh));
+      ctx.shadowBlur = 0;
+
+      if (sub) {
+        const sSize = Math.round(W * 0.036);
+        ctx.font = '600 ' + sSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        const slines = wrapText(ctx, sub, W - padX * 2, 2);
+        const sy = startY + blockH + Math.round(fSize * 0.32);
+        slines.forEach((ln, i) => ctx.fillText(ln, padX, sy + i * Math.round(sSize * 1.32)));
+      }
+    }
+
+    // Subtle India tricolor micro-stripe at very bottom for Civic cards
+    if (kind === 'civic') {
+      const sh = Math.max(4, Math.round(H * 0.012));
+      ctx.fillStyle = '#FF9933'; ctx.fillRect(0, H - sh, W / 3, sh);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(W / 3, H - sh, W / 3, sh);
+      ctx.fillStyle = '#138808'; ctx.fillRect((W * 2) / 3, H - sh, W / 3, sh);
+    }
+  }
+
+  window.YuArt = { hashStr, rng, drawAvatar, drawArt, drawPoster, COLOR_PALS, AVATAR_TONES };
 })();

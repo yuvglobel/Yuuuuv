@@ -63,7 +63,7 @@
             <div class="field"><label>Location</label><input class="input" id="crLoc" placeholder="Add location (optional)"></div>
             <button class="btn btn-outline btn-block" id="crTagBtn">${Ic('userPlus', 17)} <span id="crTagLbl">Tag people</span></button>
           ` : ''}
-          ${mode === 'fliq' ? `<div class="field"><label>Audio name</label><input class="input" id="crAudio" placeholder="Original Audio"></div>` : ''}
+          ${mode === 'fliq' ? `<div class="field"><label>All-India Song / Audio</label><div class="row" style="gap:6px"><input class="input" id="crAudio" placeholder="Tap Browse songs or enter custom…" style="flex:1"><button type="button" class="btn btn-outline btn-sm" id="crPickSong">${Ic('music', 15)} Songs</button></div></div>` : ''}
         </div>
       </div>
     </div>`);
@@ -185,6 +185,15 @@
       $('#crTagLbl', ov).textContent = tagged.length ? `Tagged ${tagged.length} ${tagged.length === 1 ? 'person' : 'people'}` : 'Tag people';
     };
 
+    const songBtn = $('#crPickSong', ov);
+    if (songBtn) songBtn.onclick = () => {
+      YuMusic.openPicker((tr) => {
+        const inp = $('#crAudio', ov);
+        if (inp) inp.value = `${tr.title} · ${tr.artist}`;
+        toast(`Selected: ${tr.title}`);
+      });
+    };
+
     $('#crShare', ov).onclick = async () => {
       const cap = ($('#crCap', ov) || {}).value || '';
       const loc = ($('#crLoc', ov) || {}).value || '';
@@ -219,8 +228,8 @@
       stopCam();
       closeOverlay(ov);
       if (window.App) App.refreshAll();
-      if (mode === 'fliq' && window.App) App.goTo(3);
-      else if (window.App) App.goTo(1);
+      if (mode === 'fliq' && window.App) App.goTo(1);
+      else if (window.App) App.goTo(0);
     };
   }
 

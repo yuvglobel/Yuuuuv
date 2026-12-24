@@ -52,7 +52,7 @@
 
     hydrate(page);
     $('#inboxAcct', page).onclick = () => U.openAccountSwitcherSheet();
-    $('#inboxBackHome', page).onclick = () => App.goTo(1);
+    $('#inboxBackHome', page).onclick = () => App.goTo(0);
     $('#inboxNew', page).onclick = openNewChatSheet;
     $$('[data-itab]', page).forEach(b => b.onclick = () => { tab = b.dataset.itab; render(); });
     $$('[data-dm-user]', page).forEach(b => b.onclick = () => {

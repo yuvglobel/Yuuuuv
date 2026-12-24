@@ -52,11 +52,13 @@
         </div>
 
         <div class="set-group">
-          <div class="set-title">Your activity</div>
+          <div class="set-title">Your activity & Inbuilt Apps</div>
           <div class="set-card">
-            <button class="set-row" data-s="saved">${Ic('bookmark', 20)}<div class="sr-txt"><b>Saved</b><small>${(cur.saved || []).length} posts · ${(cur.savedSparks || []).length} sparks</small></div>${Ic('chevron', 18)}</button>
+            <button class="set-row" data-s="saved">${Ic('bookmark', 20)}<div class="sr-txt"><b>Saved</b><small>${(cur.saved || []).length} posts</small></div>${Ic('chevron', 18)}</button>
             <button class="set-row" data-s="archive">${Ic('archive', 20)}<div class="sr-txt"><b>Archive</b><small>${(cur.archived || []).length} archived posts</small></div>${Ic('chevron', 18)}</button>
-            <button class="set-row" data-s="sparks">${Ic('sparks', 20)}<div class="sr-txt"><b>Open Sparks app</b><small>Threads & micro-posts with same profile</small></div>${Ic('chevron', 18)}</button>
+            <button class="set-row" data-s="demo">${Ic('globe', 20)}<div class="sr-txt"><b>India Hub (FLIQs & Sparks)</b><small>1.28M+ community · Comedy FLIQs & Civic Sparks</small></div>${Ic('chevron', 18)}</button>
+            <button class="set-row" data-s="songs">${Ic('music', 20)}<div class="sr-txt"><b>All-India Songs Library</b><small>24 original Hindi, Punjabi, South, East & West tracks</small></div>${Ic('chevron', 18)}</button>
+            <button class="set-row" data-s="sparks">${Ic('sparks', 20)}<div class="sr-txt"><b>Open Sparks app</b><small>Separate inbuilt app with its own accounts & data</small></div>${Ic('chevron', 18)}</button>
           </div>
         </div>
 
@@ -65,7 +67,7 @@
           <div class="set-card">
             <button class="set-row" data-s="install">${Ic('phone', 20)}<div class="sr-txt"><b>Install yuuuuv on phone</b><small>Add to Home Screen for full-screen app mode</small></div>${Ic('chevron', 18)}</button>
             <button class="set-row" data-s="shareapp">${Ic('share', 20)}<div class="sr-txt"><b>Share yuuuuv app</b><small>Copy link to send to friends</small></div>${Ic('chevron', 18)}</button>
-            <button class="set-row" data-s="reset">${Ic('trash', 20)}<div class="sr-txt"><b>Reset local demo data</b><small>Restore default posts, chats & handler</small></div>${Ic('chevron', 18)}</button>
+            <button class="set-row" data-s="reset">${Ic('trash', 20)}<div class="sr-txt"><b>Reset local app data</b><small>Restore default posts, chats & handler</small></div>${Ic('chevron', 18)}</button>
           </div>
         </div>
 
@@ -92,6 +94,8 @@
     else if (action === 'accounts') U.openAccountSwitcherSheet();
     else if (action === 'qr') U.openQRProfile(cur);
     else if (action === 'handler') HandlerView.open();
+    else if (action === 'demo') DemoView.open('ig');
+    else if (action === 'songs') YuMusic.openPicker();
     else if (action === 'sparks') { closeOverlay(ov); SparksView.open(); }
     else if (action === 'theme') {
       Store.setTheme(Store.getTheme() === 'dark' ? 'light' : 'dark');

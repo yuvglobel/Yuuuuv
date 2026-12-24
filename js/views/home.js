@@ -11,7 +11,6 @@
     const me = Store.currentUser();
     if (!me) return;
     const unreadNotif = Store.unreadNotifCount();
-    const unreadDm = Store.unreadChatCount();
 
     const stories = Store.activeStories();
     const myStories = stories.filter(s => s.userId === me.id);
@@ -21,24 +20,25 @@
     });
 
     const allPosts = Store.data().posts.filter(p => !(me.archived || []).includes(p.id));
-    const posts = feedMode === 'following'
+    // Keep Home feed clean & fast (latest 14 posts; browse full archive in India Hub)
+    const posts = (feedMode === 'following'
       ? allPosts.filter(p => p.userId === me.id || me.following.includes(p.userId) || (p.reposts || []).some(r => me.following.includes(r)))
-      : allPosts;
+      : allPosts).slice(0, 14);
 
-    const latestSpark = (Store.data().sparks || []).find(s => !s.parentId);
+    const latestSpark = window.SparksStore ? (SparksStore.data().sparks || []).find(s => !s.parentId) : null;
+    const demoSt = window.DemoSync ? DemoSync.getStatus() : { igFliqs: 0, xTweets: 0 };
 
     page.innerHTML = `
       <header class="topbar">
-        <button class="brand-btn" id="homeBrand" title="Switch feed">yuuuuv ${Ic('chevronDown', 15, 2.2)}</button>
+        <div class="row" style="gap:6px">
+          <button class="icon-btn" id="homeCreateTop" aria-label="Create post, story or FLIQ">${Ic('plus', 25, 2.2)}</button>
+          <button class="brand-btn" id="homeBrand" title="Switch feed">yuuuuv ${Ic('chevronDown', 15, 2.2)}</button>
+        </div>
         <div class="topbar-actions">
           <button class="sparks-launch-btn" id="openSparksTop" aria-label="Open Sparks">${Ic('sparks', 14)} Sparks</button>
           <button class="icon-btn" id="openNotifs" aria-label="Notifications">
             ${Ic('heart', 23)}
             ${unreadNotif ? `<span class="icon-badge">${unreadNotif > 9 ? '9+' : unreadNotif}</span>` : ''}
-          </button>
-          <button class="icon-btn" id="openDms" aria-label="Chats">
-            ${Ic('dm', 22)}
-            ${unreadDm ? `<span class="icon-badge">${unreadDm > 9 ? '9+' : unreadDm}</span>` : ''}
           </button>
         </div>
       </header>
@@ -60,16 +60,25 @@
           }).join('')}
         </div>
 
-        <!-- Inbuilt Sparks Entry Card -->
+        <!-- Inbuilt Sparks Entry Card (Separate App) -->
         <button class="sparks-home-card" id="openSparksCard" style="width:calc(100% - 24px);text-align:left">
           <div class="shc-left">
             <div class="shc-icon">${Ic('sparksFill', 18)}</div>
             <div style="min-width:0">
-              <div class="shc-title">Sparks</div>
-              <div class="shc-sub">${latestSpark ? esc(latestSpark.text.replace(/\n/g, ' ').slice(0, 48)) : 'Threads & quick thoughts with your same account'}</div>
+              <div class="shc-title">Sparks <span class="source-pill" style="margin-left:4px">Civic & Comedy</span></div>
+              <div class="shc-sub">${latestSpark ? esc(latestSpark.text.replace(/\n/g, ' ').slice(0, 50)) : 'All-India threads, comedy & policy discussions'}</div>
             </div>
           </div>
           <span class="chip inv">Open</span>
+        </button>
+
+        <!-- India Hub Shortcut -->
+        <button class="demo-home-strip" id="openDemoHome">
+          <span class="row" style="gap:8px;min-width:0">
+            ${Ic('globe', 15)}
+            <span class="tiny" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${fmtNum(demoSt.totalUsers || 1284650)}+ across India</b> · Comedy FLIQs & Civic Sparks</span>
+          </span>
+          <span class="tiny bold">Explore →</span>
         </button>
 
         <!-- Feed Mode Toggle -->
@@ -106,7 +115,7 @@
         <button class="post-user" data-open-user="${esc(u.id)}">
           ${avatarHTML(u, { size: 'sm' })}
           <div style="text-align:left">
-            <div class="pu-name">${esc(u.username)} ${verifiedHTML(u, 13)}</div>
+            <div class="pu-name">${esc(u.username)} ${verifiedHTML(u, 13)} ${p.category && p.category !== 'India' ? `<span class="source-pill">${esc(p.category)}</span>` : ''}</div>
             ${p.location ? `<div class="pu-sub">${esc(p.location)}</div>` : ''}
           </div>
         </button>
@@ -126,34 +135,52 @@
         <div class="pa-left">
           <button class="post-act-btn" data-like="${esc(p.id)}" aria-label="Like">
             ${Ic(liked ? 'heartFill' : 'heart', 24)}
-            <span>${p.likes.length ? fmtNum(p.likes.length) : ''}</span>
+            <span>${fmtNum(Store.postLikeCount(p))}</span>
           </button>
           <button class="post-act-btn" data-comment="${esc(p.id)}" aria-label="Comment">
             ${Ic('comment', 23)}
-            <span>${p.comments.length ? fmtNum(p.comments.length) : ''}</span>
+            <span>${fmtNum(Store.postCommentCount(p))}</span>
           </button>
           <button class="post-act-btn" data-repost="${esc(p.id)}" aria-label="Repost" style="${reposted ? 'opacity:1' : ''}">
             ${Ic('repost', 22, reposted ? 2.5 : 1.85)}
-            <span>${(p.reposts || []).length ? fmtNum(p.reposts.length) : ''}</span>
+            <span>${fmtNum(Store.postRepostCount(p))}</span>
           </button>
           <button class="post-act-btn" data-share="${esc(p.id)}" aria-label="Share">${Ic('send', 22)}</button>
         </div>
         <button class="post-act-btn" data-save="${esc(p.id)}" aria-label="Save">${Ic(saved ? 'bookmarkFill' : 'bookmark', 22)}</button>
       </div>
       <div class="post-meta">
-        <div class="post-likes">${fmtNum(p.likes.length)} ${p.likes.length === 1 ? 'like' : 'likes'}</div>
+        <div class="post-likes">${fmtNum(Store.postLikeCount(p))} likes</div>
         ${p.caption ? `<div class="post-caption"><button class="cu" data-open-user="${esc(u.id)}">${esc(u.username)}</button>${linkify(p.caption)}</div>` : ''}
-        ${p.comments.length ? `<button class="post-comments-link" data-comment="${esc(p.id)}">View all ${p.comments.length} ${p.comments.length === 1 ? 'comment' : 'comments'}</button>` : ''}
+        ${Store.postCommentCount(p) ? `<button class="post-comments-link" data-comment="${esc(p.id)}">View all ${fmtNum(Store.postCommentCount(p))} comments</button>` : ''}
         <div class="post-time">${ago(p.ts)} ago</div>
       </div>
     </article>`;
   }
 
   function bindHome(page, me) {
+    $('#homeCreateTop', page).onclick = () => {
+      const s = sheet({
+        title: 'Create',
+        content: `
+          <button class="sheet-item" data-cr="post">${Ic('image', 20)} New Post</button>
+          <button class="sheet-item" data-cr="fliq">${Ic('fliq', 20)} New FLIQ (Reel)</button>
+          <button class="sheet-item" data-cr="story">${Ic('camera', 20)} New Story</button>
+          <button class="sheet-item" data-cr="demo">${Ic('globe', 20)} India Hub (Browse & Publish)</button>
+          <button class="sheet-item" data-cr="songs">${Ic('music', 20)} All-India Songs Library</button>
+        `
+      });
+      $$('[data-cr]', s.body).forEach(b => b.onclick = () => {
+        s.close();
+        if (b.dataset.cr === 'demo') DemoView.open('import');
+        else if (b.dataset.cr === 'songs') YuMusic.openPicker();
+        else CreateView.open(b.dataset.cr);
+      });
+    };
     $('#openSparksTop', page).onclick = () => { if (window.SparksView) SparksView.open(); };
     $('#openSparksCard', page).onclick = () => { if (window.SparksView) SparksView.open(); };
+    $('#openDemoHome', page).onclick = () => { if (window.DemoView) DemoView.open('ig'); };
     $('#openNotifs', page).onclick = () => { if (window.NotificationsView) NotificationsView.open(); };
-    $('#openDms', page).onclick = () => { if (window.App) App.goTo(0); };
 
     $('#homeBrand', page).onclick = () => {
       const s = sheet({
@@ -202,16 +229,16 @@
       const on = Store.toggleLike(b.dataset.like);
       haptic(10);
       const p = Store.getPost(b.dataset.like);
-      b.innerHTML = `${Ic(on ? 'heartFill' : 'heart', 24)}<span>${p.likes.length ? fmtNum(p.likes.length) : ''}</span>`;
+      b.innerHTML = `${Ic(on ? 'heartFill' : 'heart', 24)}<span>${fmtNum(Store.postLikeCount(p))}</span>`;
       const likesEl = b.closest('.post') && $('.post-likes', b.closest('.post'));
-      if (likesEl) likesEl.textContent = `${fmtNum(p.likes.length)} ${p.likes.length === 1 ? 'like' : 'likes'}`;
+      if (likesEl) likesEl.textContent = `${fmtNum(Store.postLikeCount(p))} likes`;
     });
     $$('[data-repost]', root).forEach(b => b.onclick = () => {
       const on = Store.toggleRepost(b.dataset.repost);
       haptic(10);
       toast(on ? 'Reposted to your profile' : 'Repost removed');
       const p = Store.getPost(b.dataset.repost);
-      b.innerHTML = `${Ic('repost', 22, on ? 2.5 : 1.85)}<span>${(p.reposts || []).length ? fmtNum(p.reposts.length) : ''}</span>`;
+      b.innerHTML = `${Ic('repost', 22, on ? 2.5 : 1.85)}<span>${fmtNum(Store.postRepostCount(p))}</span>`;
     });
     $$('[data-save]', root).forEach(b => b.onclick = () => {
       const on = Store.toggleSave(b.dataset.save);
@@ -221,7 +248,7 @@
     });
     $$('[data-comment]', root).forEach(b => b.onclick = () => openComments(b.dataset.comment, () => render()));
     $$('[data-share]', root).forEach(b => b.onclick = () => openShareSheet(b.dataset.share));
-    $$('[data-open-fliq]', root).forEach(b => b.onclick = () => { App.goTo(3); ReelsView.focusPost(b.dataset.openFliq); });
+    $$('[data-open-fliq]', root).forEach(b => b.onclick = () => { App.goTo(1); ReelsView.focusPost(b.dataset.openFliq); });
 
     $$('[data-toggle-tags]', root).forEach(b => b.onclick = (e) => {
       e.stopPropagation();
@@ -244,9 +271,9 @@
           haptic(14);
           const postEl = box.closest('.post');
           const likeBtn = postEl && $(`[data-like="${pid}"]`, postEl);
-          if (likeBtn && p) likeBtn.innerHTML = `${Ic('heartFill', 24)}<span>${fmtNum(p.likes.length)}</span>`;
+          if (likeBtn && p) likeBtn.innerHTML = `${Ic('heartFill', 24)}<span>${fmtNum(Store.postLikeCount(p))}</span>`;
           const likesEl = postEl && $('.post-likes', postEl);
-          if (likesEl && p) likesEl.textContent = `${fmtNum(p.likes.length)} ${p.likes.length === 1 ? 'like' : 'likes'}`;
+          if (likesEl && p) likesEl.textContent = `${fmtNum(Store.postLikeCount(p))} likes`;
         }
         last = now;
       });

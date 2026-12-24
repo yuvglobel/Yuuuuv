@@ -51,6 +51,11 @@
       // Trending chips + Explore masonry grid
       const tags = Store.trendingTags().slice(0, 6);
       body.innerHTML = `
+        <div class="row" style="gap:8px;padding:10px 12px 2px">
+          <button class="btn btn-subtle btn-xs btn-pill" id="expDemoIG">${Ic('fliq', 13)} Comedy & India FLIQs</button>
+          <button class="btn btn-subtle btn-xs btn-pill" id="expDemoX">${Ic('sparks', 12)} Civic & Political Sparks</button>
+        </div>
+        <div class="tiny muted" style="padding:6px 14px 2px"><b>${fmtNum(Store.COMMUNITY_STATS.totalUsers)}+</b> creators & members across 28 states & 8 UTs</div>
         ${tags.length ? `<div class="scroll-x" style="display:flex;gap:8px;padding:10px 12px">${tags.map(([t, c]) => `<button class="chip" data-pick-tag="${esc(t)}">${esc(t)} · ${c}</button>`).join('')}</div>` : ''}
         <div class="explore-grid">
           ${posts.map((p, i) => `<button class="explore-tile ${i % 9 === 2 ? 'tall' : ''}" data-open-post="${esc(p.id)}">
@@ -59,6 +64,8 @@
           </button>`).join('')}
         </div>`;
       hydrate(body);
+      $('#expDemoIG', body).onclick = () => DemoView.open('ig');
+      $('#expDemoX', body).onclick = () => DemoView.open('x');
       $$('[data-pick-tag]', body).forEach(b => b.onclick = () => setQuery(b.dataset.pickTag));
       $$('[data-open-post]', body).forEach(b => b.onclick = () => HomeView.openPostDetail(b.dataset.openPost));
       return;
@@ -76,7 +83,7 @@
           ${avatarHTML(u, { size: 'md' })}
           <div class="who">
             <div class="u">${esc(u.username)} ${verifiedHTML(u, 13)}</div>
-            <div class="s">${esc(u.name)} · ${fmtNum(u.followers.length)} followers</div>
+            <div class="s">${esc(u.name)} · ${fmtNum(Store.totalFollowers(u))} followers</div>
           </div>
           ${u.role === 'handler' ? `<span class="chip">Official</span>` : ''}
         </button>`).join('')}
@@ -100,14 +107,14 @@
     }
 
     if (tab === 'sparks') {
-      const sp = Store.data().sparks.filter(s => s.text.toLowerCase().includes(q));
+      const sp = window.SparksStore ? SparksStore.data().sparks.filter(s => s.text.toLowerCase().includes(q)) : [];
       body.innerHTML = sp.length
         ? sp.map(s => {
-            const u = Store.getUser(s.userId);
+            const u = SparksStore.getUser(s.userId);
             return `<button class="spark-card" style="width:100%;text-align:left" data-open-spark="${esc(s.id)}">
               <div class="spark-gutter">${avatarHTML(u, { size: 'sm' })}</div>
               <div class="spark-main">
-                <div class="spark-who">${esc(u ? u.username : 'user')} ${verifiedHTML(u, 12)}</div>
+                <div class="spark-who">${esc(u ? u.username : 'user')} ${verifiedHTML(u, 12)} ${s.category ? `<span class="source-pill">${esc(s.category)}</span>` : ''}</div>
                 <div class="spark-text">${esc(s.text)}</div>
               </div>
             </button>`;

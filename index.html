@@ -33,13 +33,15 @@
   <!-- Auth (Login / Signup / Account Switcher) -->
   <div id="authRoot" class="auth-root hidden"></div>
 
-  <!-- Main App Shell with horizontal slide pager: Chats <-> Home <-> Search <-> FLIQ -->
+  <!-- Main App Shell with 5-page horizontal slide pager: Home -> FLIQ -> Chats -> Search -> Profile -->
   <div id="appRoot" class="app-root hidden">
+    <div id="handlerBanner" class="handler-banner hidden"></div>
     <div id="pager" class="pager">
-      <section class="page" data-page="inbox" id="page-inbox" aria-label="Chats"></section>
       <section class="page" data-page="home" id="page-home" aria-label="Home"></section>
-      <section class="page" data-page="explore" id="page-explore" aria-label="Search and Explore"></section>
       <section class="page" data-page="reels" id="page-reels" aria-label="FLIQ"></section>
+      <section class="page" data-page="inbox" id="page-inbox" aria-label="Chats"></section>
+      <section class="page" data-page="explore" id="page-explore" aria-label="Search and Explore"></section>
+      <section class="page" data-page="profile" id="page-profile" aria-label="Profile"></section>
     </div>
     <nav id="tabbar" class="tabbar" aria-label="Primary"></nav>
   </div>
@@ -68,7 +70,10 @@
   <script src="./js/art.js"></script>
   <script src="./js/qr.js"></script>
   <script src="./js/filters.js"></script>
+  <script src="./js/music.js"></script>
   <script src="./js/store.js"></script>
+  <script src="./js/sparks-store.js"></script>
+  <script src="./js/demo-sync.js"></script>
   <script src="./js/ui.js"></script>
 
   <!-- Views -->
@@ -81,6 +86,7 @@
   <script src="./js/views/notifications.js"></script>
   <script src="./js/views/settings.js"></script>
   <script src="./js/views/handler.js"></script>
+  <script src="./js/views/demo.js"></script>
   <script src="./js/views/sparks.js"></script>
   <script src="./js/views/auth.js"></script>
 

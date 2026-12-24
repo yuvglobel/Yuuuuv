@@ -39,7 +39,10 @@
     }
     const w = opts.w || item.w || 4;
     const h = opts.h || item.h || 5;
-    return `<canvas data-art="${esc(item.seed || item.id)}" data-w="${w}" data-h="${h}" width="${opts.px || 480}" ${filterCss}></canvas>${lens}`;
+    const posterAttrs = item.artTitle
+      ? ` data-art-kind="${esc(item.artKind || 'india')}" data-art-title="${esc(item.artTitle)}" data-art-sub="${esc(item.artSub || '')}" data-art-tag="${esc(item.artTag || '')}"`
+      : '';
+    return `<canvas data-art="${esc(item.seed || item.id)}" data-w="${w}" data-h="${h}" width="${opts.px || 480}"${posterAttrs} ${filterCss}></canvas>${lens}`;
   }
 
   function hydrate(root) {
@@ -51,7 +54,16 @@
     });
     $$('canvas[data-art]', scope).forEach(c => {
       if (c.dataset.done) return;
-      YuArt.drawArt(c, c.dataset.art, Number(c.dataset.w) || 4, Number(c.dataset.h) || 5);
+      if (c.dataset.artTitle && YuArt.drawPoster) {
+        YuArt.drawPoster(c, c.dataset.art, Number(c.dataset.w) || 4, Number(c.dataset.h) || 5, {
+          kind: c.dataset.artKind || 'india',
+          title: c.dataset.artTitle,
+          sub: c.dataset.artSub || '',
+          tag: c.dataset.artTag || ''
+        });
+      } else {
+        YuArt.drawArt(c, c.dataset.art, Number(c.dataset.w) || 4, Number(c.dataset.h) || 5);
+      }
       c.dataset.done = '1';
     });
     // Wire inline @mentions and #hashtags
@@ -72,7 +84,7 @@
         e.stopPropagation();
         closeAllOverlays();
         if (window.SparksView) SparksView.close();
-        if (window.App) App.goTo(2);
+        if (window.App) App.goTo(3);
         if (window.ExploreView) ExploreView.setQuery('#' + b.dataset.hashtag);
       };
     });
@@ -267,8 +279,13 @@
       s.close();
     };
     $('[data-share-sparks]', s.body).onclick = () => {
-      Store.createSpark({ text: `Check out this ${p.kind === 'fliq' ? 'FLIQ' : 'post'} by @${author ? author.username : 'user'}: ${p.caption}`, seed: p.seed, mediaSrc: p.mediaSrc });
-      toast('Shared to Sparks');
+      if (window.SparksStore && SparksStore.currentUser()) {
+        SparksStore.createSpark({ text: `Check out this ${p.kind === 'fliq' ? 'FLIQ' : 'post'} by @${author ? author.username : 'user'}: ${p.caption}`, seed: p.seed, mediaSrc: p.mediaSrc, source: 'native' });
+        toast('Shared to Sparks');
+      } else {
+        toast('Sign in to Sparks to share');
+        if (window.SparksView) SparksView.open();
+      }
       s.close();
     };
     const ns = $('[data-native-share]', s.body);
@@ -444,17 +461,4 @@
       if (!txt || u.id === Store.currentId()) return;
       const th = Store.getOrCreateThread(u.id);
       Store.sendMessage(th.id, { text: `Replied to story: ${txt}` });
-      inp.value = '';
-      toast('Reply sent');
-    };
-    show();
-  }
-
-  window.U = {
-    $, $$, esc, el, fmtNum, ago, haptic, copyText, linkify,
-    verifiedHTML, avatarHTML, artHTML, hydrate,
-    toast, openOverlay, closeOverlay, closeAllOverlays,
-    sheet, modal, emptyState,
-    openComments, openShareSheet, openQRProfile, openAccountSwitcherSheet, openTagPicker, openStoryViewer
-  };
-})();
+      i

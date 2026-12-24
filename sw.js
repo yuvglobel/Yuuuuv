@@ -1,5 +1,5 @@
 /* yuuuuv — Service Worker (offline-first PWA cache) */
-const CACHE = 'yuuuuv-v3';
+const CACHE = 'yuuuuv-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,10 @@ const ASSETS = [
   './js/art.js',
   './js/qr.js',
   './js/filters.js',
+  './js/music.js',
   './js/store.js',
+  './js/sparks-store.js',
+  './js/demo-sync.js',
   './js/ui.js',
   './js/app.js',
   './js/views/home.js',
@@ -26,8 +29,14 @@ const ASSETS = [
   './js/views/notifications.js',
   './js/views/settings.js',
   './js/views/handler.js',
+  './js/views/demo.js',
   './js/views/sparks.js',
-  './js/views/auth.js'
+  './js/views/auth.js',
+  './assets/media/mumbai_sunset.jpg',
+  './assets/media/jaipur_palace.jpg',
+  './assets/media/kerala_backwaters.jpg',
+  './assets/media/hyderabadi_biryani.jpg',
+  './assets/media/comedy_stage.jpg'
 ];
 
 self.addEventListener('install', (e) => {

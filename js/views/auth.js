@@ -153,7 +153,7 @@
       }
       hide();
       App.refreshAll();
-      App.goTo(1, true);
+      App.goTo(0, true);
     });
   }
 

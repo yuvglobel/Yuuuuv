@@ -2,8 +2,16 @@
 (function () {
   'use strict';
 
-  const KEY = 'yuuuuv.data.v1';
-  const SESSION_KEY = 'yuuuuv.session.v1';
+  const KEY = 'yuuuuv.data.v4';
+  const SESSION_KEY = 'yuuuuv.session.v4';
+
+  // Community scale metrics (simulated pan-India scale so app stays blazing fast on-device)
+  const COMMUNITY_STATS = {
+    totalUsers: 1284650,
+    totalFliqs: 4820400,
+    totalPosts: 11640900,
+    cities: 28
+  };
 
   const CHAT_THEMES = [
     { id: 'mono',     name: 'Classic',  swatch: 'linear-gradient(135deg,#000,#555)', light: false },
@@ -85,15 +93,18 @@
     });
 
     const creators = [
-      { username: 'aarav.mono', name: 'Aarav Mehta', verified: 'blue', category: 'Visual Artist', bio: 'Shadows, architecture & quiet frames.\nNew FLIQ every Friday.', link: 'aarav.studio', online: true, note: 'Golden hour shadows ◐', noteTs: T - 22 * MIN },
-      { username: 'diya.frames', name: 'Diya Kapoor', verified: 'blue', category: 'Photographer', bio: '35mm monochrome • Mumbai nights', link: 'diyaframes.in', online: true, note: 'Shooting film today', noteTs: T - 40 * MIN },
-      { username: 'kabir.sound', name: 'Kabir Verma', verified: 'gold', category: 'Music Producer', bio: 'Analog synths & midnight tapes.', link: 'kabirsound.co', online: false },
-      { username: 'nisha.builds', name: 'Nisha Rao', verified: 'blue', category: 'Product Designer', bio: 'Minimal interfaces & Sparks addict ✦', link: 'nisha.design', online: true, note: 'New thread on Sparks!', noteTs: T - 55 * MIN },
-      { username: 'rohan.motion', name: 'Rohan Nair', category: 'FLIQ Creator', bio: 'Short films in vertical format.', online: false },
-      { username: 'tara.sketch', name: 'Tara Sen', category: 'Illustrator', bio: 'Ink lines & brutalist posters.', online: true },
-      { username: 'vikram.run', name: 'Vikram Iyer', category: 'Athlete', bio: '5am runs. Zero excuses.', online: false },
-      { username: 'zoya.studio', name: 'Zoya Khan', verified: 'partner', category: 'Creative Studio', bio: 'Brand worlds by yuvindia partners.', link: 'zoyastudio.in', online: true }
+      { username: 'aarav.mono', name: 'Aarav Mehta', verified: 'blue', category: 'Visual Artist', bio: 'Shadows, architecture & quiet frames.\nNew FLIQ every Friday.', link: 'aarav.studio', online: true, note: 'Golden hour shadows ◐', noteTs: T - 22 * MIN, baseFollowers: 482000, baseFollowing: 318, basePosts: 214 },
+      { username: 'diya.frames', name: 'Diya Kapoor', verified: 'blue', category: 'Photographer', bio: '35mm street frames • Mumbai nights', link: 'diyaframes.in', online: true, note: 'Shooting film today', noteTs: T - 40 * MIN, baseFollowers: 915000, baseFollowing: 402, basePosts: 389 },
+      { username: 'kabir.sound', name: 'Kabir Verma', verified: 'gold', category: 'Music Producer', bio: 'Analog synths & midnight tapes.', link: 'kabirsound.co', online: false, baseFollowers: 1420000, baseFollowing: 184, basePosts: 146 },
+      { username: 'nisha.builds', name: 'Nisha Rao', verified: 'blue', category: 'Product Designer', bio: 'Minimal interfaces & Sparks addict ✦', link: 'nisha.design', online: true, note: 'New thread on Sparks!', noteTs: T - 55 * MIN, baseFollowers: 634000, baseFollowing: 265, basePosts: 178 },
+      { username: 'rohan.motion', name: 'Rohan Nair', category: 'FLIQ Creator', bio: 'Short films in vertical format.', online: false, baseFollowers: 294000, baseFollowing: 410, basePosts: 95 },
+      { username: 'tara.sketch', name: 'Tara Sen', category: 'Illustrator', bio: 'Ink lines & vibrant posters.', online: true, baseFollowers: 518000, baseFollowing: 290, basePosts: 162 },
+      { username: 'vikram.run', name: 'Vikram Iyer', category: 'Athlete', bio: '5am runs. Zero excuses.', online: false, baseFollowers: 386000, baseFollowing: 152, basePosts: 131 },
+      { username: 'zoya.studio', name: 'Zoya Khan', verified: 'partner', category: 'Creative Studio', bio: 'Brand worlds by yuvindia partners.', link: 'zoyastudio.in', online: true, baseFollowers: 2150000, baseFollowing: 120, basePosts: 408 }
     ];
+    handler.baseFollowers = 1284640;
+    handler.baseFollowing = 84;
+    handler.basePosts = 0;
     creators.forEach(c => mk(c));
 
     // Follow graph
@@ -112,17 +123,12 @@
 
     // Posts & FLIQ reels
     const postSpecs = [
-      { u: 1, kind: 'post', cap: 'Silence in concrete. Shot on 35mm #monochrome #architecture', loc: 'Mumbai, IN', seed: 'p_arch1', tags: ['diya.frames'], hrs: 2 },
-      { u: 2, kind: 'fliq', cap: 'Late night subway study. Watch till the end #fliq #film', loc: 'Delhi, IN', seed: 'f_sub1', audio: 'Kabir Verma · Midnight Tape', tags: ['aarav.mono'], hrs: 3 },
-      { u: 4, kind: 'post', cap: 'Pure black and white hits harder than every gradient. #design #minimal', loc: 'Bengaluru, IN', seed: 'p_des1', tags: ['zoya.studio'], hrs: 5 },
-      { u: 3, kind: 'fliq', cap: 'New synth loop from the studio. Headphones on #music #fliq', loc: 'Goa, IN', seed: 'f_syn1', audio: 'Kabir Verma · Analog 04', tags: [], hrs: 6 },
-      { u: 8, kind: 'post', cap: 'Forms carved by morning light. #studio #yuvindia', loc: 'Hyderabad, IN', seed: 'p_stu1', tags: ['nisha.builds', 'aarav.mono'], hrs: 9 },
-      { u: 5, kind: 'fliq', cap: 'One minute vertical story from the rooftop #fliq #cinema', loc: 'Pune, IN', seed: 'f_roof1', audio: 'Original Audio · rohan.motion', tags: [], hrs: 12 },
-      { u: 6, kind: 'post', cap: 'Ink study no. 14 — geometry meets calm. #art #ink', loc: 'Kolkata, IN', seed: 'p_ink1', tags: ['diya.frames'], hrs: 16 },
-      { u: 7, kind: 'fliq', cap: '5:00 AM city streets before anyone wakes up #running #fliq', loc: 'Chennai, IN', seed: 'f_run1', audio: 'Sunrise Pulse · Original', tags: ['kabir.sound'], hrs: 20 },
-      { u: 1, kind: 'post', cap: 'Eclipse horizon from yesterday evening #minimal #sky', loc: 'Jaipur, IN', seed: 'p_ecl1', tags: [], hrs: 26 },
-      { u: 2, kind: 'post', cap: 'Grain & contrast. Never over-edited. #portrait #bw', loc: 'Kochi, IN', seed: 'p_gr1', tags: ['tara.sketch'], hrs: 31 },
-      { u: 0, kind: 'post', cap: 'Welcome to yuuuuv. Built for creators, minimal by design. Official updates right here. #yuuuuv #yuvindia', loc: 'India', seed: 'p_wel1', tags: ['zoya.studio', 'nisha.builds'], hrs: 38 }
+      { u: 1, kind: 'post', cap: 'Silence in concrete & sunset glow over Marine Drive #mumbai #india #sunset', loc: 'Mumbai, IN', seed: 'p_arch1', mediaSrc: './assets/media/mumbai_sunset.jpg', mediaType: 'image', tags: ['diya.frames'], hrs: 2 },
+      { u: 2, kind: 'fliq', cap: 'Standup night in the city — wait till the punchline #comedy #fliq #india', loc: 'Mumbai, IN', seed: 'f_sub1', mediaSrc: './assets/media/comedy_stage.jpg', mediaType: 'image', audio: 'Standup Stage Bounce · Chai Banter', tags: ['aarav.mono'], hrs: 3 },
+      { u: 4, kind: 'post', cap: 'Pink City glowing at 6 AM before the traffic starts #jaipur #india #heritage', loc: 'Jaipur, IN', seed: 'p_des1', mediaSrc: './assets/media/jaipur_palace.jpg', mediaType: 'image', tags: ['zoya.studio'], hrs: 5 },
+      { u: 3, kind: 'fliq', cap: 'Misty dawn on the Kerala backwaters. Headphones on #kerala #travel #fliq', loc: 'Alleppey, IN', seed: 'f_syn1', mediaSrc: './assets/media/kerala_backwaters.jpg', mediaType: 'image', audio: 'Alleppey Backwater Flute · Dev', tags: [], hrs: 6 },
+      { u: 8, kind: 'post', cap: 'Steaming Hyderabadi dum biryani fresh off the flame #hyderabad #food #india', loc: 'Hyderabad, IN', seed: 'p_stu1', mediaSrc: './assets/media/hyderabadi_biryani.jpg', mediaType: 'image', tags: ['nisha.builds', 'aarav.mono'], hrs: 9 },
+      { u: 0, kind: 'post', cap: 'Welcome to yuuuuv. Swipe left: Home → FLIQ → Chats → Search → Profile. #yuuuuv #yuvindia', loc: 'India', seed: 'p_wel1', tags: ['zoya.studio', 'nisha.builds'], hrs: 18 }
     ];
 
     const posts = postSpecs.map((sp, i) => {
@@ -140,8 +146,8 @@
         id: uid('p'),
         userId: author.id,
         kind: sp.kind, // 'post' | 'fliq'
-        mediaType: 'art',
-        mediaSrc: null,
+        mediaType: sp.mediaSrc ? (sp.mediaType || 'image') : 'art',
+        mediaSrc: sp.mediaSrc || null,
         seed: sp.seed,
         w: sp.kind === 'fliq' ? 9 : 4,
         h: sp.kind === 'fliq' ? 16 : 5,
@@ -304,9 +310,9 @@
     }
     try {
       const sr = localStorage.getItem(SESSION_KEY);
-      S = sr ? JSON.parse(sr) : { currentId: null, accounts: [], theme: 'dark' };
+      S = sr ? JSON.parse(sr) : { currentId: null, accounts: [], theme: 'dark', handlerReturnId: null };
     } catch (_) {
-      S = { currentId: null, accounts: [], theme: 'dark' };
+      S = { currentId: null, accounts: [], theme: 'dark', handlerReturnId: null };
     }
     if (!D || !Array.isArray(D.users) || !D.users.length) {
       D = seed();
@@ -318,6 +324,17 @@
       D.users.unshift(s.users[0]);
       save();
     }
+    // Normalize new v3 fields
+    D.users.forEach(u => {
+      if (typeof u.suspended !== 'boolean') u.suspended = false;
+      if (!u.source) u.source = 'native';
+      if (typeof u.baseFollowers !== 'number') u.baseFollowers = 0;
+      if (typeof u.baseFollowing !== 'number') u.baseFollowing = 0;
+      if (typeof u.basePosts !== 'number') u.basePosts = 0;
+    });
+    if (!Array.isArray(D.handlerLog)) D.handlerLog = [];
+    if (!Array.isArray(D.verifyRequests)) D.verifyRequests = [];
+    if (!Array.isArray(D.notifications)) D.notifications = [];
     // Ensure old seeded stories are upgraded from grayscale filters to full color
     if (Array.isArray(D.stories)) {
       let changed = false;
@@ -332,6 +349,7 @@
     }
     if (!S.theme) S.theme = 'dark';
     if (!Array.isArray(S.accounts)) S.accounts = [];
+    if (typeof S.handlerReturnId === 'undefined') S.handlerReturnId = null;
   }
 
   function save() {
@@ -380,9 +398,11 @@
   function login(username, password) {
     const u = getByUsername(username);
     if (!u) return { ok: false, err: 'Account not found. Check username or create one.' };
+    if (u.suspended && u.role !== 'handler') return { ok: false, err: 'This account is suspended. Contact @yuuuuvsupport.' };
     if (u.password !== hashPass(password)) return { ok: false, err: 'Incorrect password.' };
     if (!S.accounts.includes(u.id)) S.accounts.push(u.id);
     S.currentId = u.id;
+    S.handlerReturnId = null;
     u.online = true;
     save(); saveSession();
     return { ok: true, user: u };
@@ -392,501 +412,4 @@
     const clean = Util.sanitizeUsername(username);
     if (clean.length < 3) return { ok: false, err: 'Username must be at least 3 characters.' };
     if (clean === 'yuuuuvsupport') return { ok: false, err: 'That username is reserved.' };
-    if (getByUsername(clean)) return { ok: false, err: 'That username is already taken.' };
-    if (!password || password.length < 4) return { ok: false, err: 'Password must be at least 4 characters.' };
-    const u = {
-      id: uid('u'),
-      username: clean,
-      name: (name || clean).trim(),
-      email: (email || '').trim(),
-      password: hashPass(password),
-      bio: '',
-      link: '',
-      category: '',
-      verified: null,
-      role: 'user',
-      avatarSeed: clean,
-      photo: null,
-      followers: [],
-      following: [],
-      saved: [],
-      savedSparks: [],
-      archived: [],
-      isPrivate: false,
-      showActivity: true,
-      joinDate: Date.now(),
-      note: '',
-      noteTs: 0,
-      online: true
-    };
-    // Auto-follow official handler so feed isn't empty on new accounts
-    const h = getByUsername('yuuuuvsupport');
-    if (h) { u.following.push(h.id); h.followers.push(u.id); }
-    D.users.push(u);
-    if (!S.accounts.includes(u.id)) S.accounts.push(u.id);
-    S.currentId = u.id;
-    save(); saveSession();
-    return { ok: true, user: u };
-  }
-
-  function switchAccount(userId) {
-    const u = getUser(userId);
-    if (!u) return false;
-    if (!S.accounts.includes(u.id)) S.accounts.push(u.id);
-    S.currentId = u.id;
-    saveSession();
-    return true;
-  }
-
-  function logoutCurrent() {
-    S.accounts = S.accounts.filter(id => id !== S.currentId);
-    S.currentId = S.accounts[0] || null;
-    saveSession();
-  }
-
-  function removeAccount(userId) {
-    S.accounts = S.accounts.filter(id => id !== userId);
-    if (S.currentId === userId) S.currentId = S.accounts[0] || null;
-    saveSession();
-  }
-
-  function changePassword(userId, oldPass, newPass) {
-    const u = getUser(userId);
-    if (!u) return { ok: false, err: 'Account not found.' };
-    if (u.password !== hashPass(oldPass)) return { ok: false, err: 'Current password is incorrect.' };
-    if (!newPass || newPass.length < 4) return { ok: false, err: 'New password must be at least 4 characters.' };
-    u.password = hashPass(newPass);
-    save();
-    return { ok: true };
-  }
-
-  function updateProfile(userId, patch) {
-    const u = getUser(userId);
-    if (!u) return false;
-    Object.assign(u, patch);
-    save();
-    return true;
-  }
-
-  /* ---------- Follow / Search ---------- */
-  function toggleFollow(targetId) {
-    const me = currentUser(), t = getUser(targetId);
-    if (!me || !t || me.id === t.id) return false;
-    const i = me.following.indexOf(targetId);
-    if (i >= 0) {
-      me.following.splice(i, 1);
-      t.followers = t.followers.filter(id => id !== me.id);
-      save();
-      return false;
-    } else {
-      me.following.push(targetId);
-      if (!t.followers.includes(me.id)) t.followers.push(me.id);
-      notify(t.id, me.id, 'follow', 'started following you.', me.id);
-      save();
-      return true;
-    }
-  }
-
-  function searchAccounts(q) {
-    const s = String(q || '').trim().toLowerCase().replace(/^@/, '');
-    if (!s) return D.users.slice();
-    return D.users.filter(u =>
-      u.username.toLowerCase().includes(s) ||
-      u.name.toLowerCase().includes(s) ||
-      (u.category || '').toLowerCase().includes(s)
-    );
-  }
-
-  /* ---------- Posts & FLIQ ---------- */
-  function createPost(data) {
-    const me = currentUser();
-    if (!me) return null;
-    const post = {
-      id: uid('p'),
-      userId: me.id,
-      kind: data.kind || 'post', // 'post' | 'fliq'
-      mediaType: data.mediaType || 'image', // 'image' | 'video' | 'art'
-      mediaSrc: data.mediaSrc || null,
-      seed: data.seed || ('post_' + Date.now()),
-      w: data.w || (data.kind === 'fliq' ? 9 : 4),
-      h: data.h || (data.kind === 'fliq' ? 16 : 5),
-      filter: data.filter || 'none',
-      lens: data.lens || 'none',
-      caption: (data.caption || '').trim(),
-      location: (data.location || '').trim(),
-      audio: (data.audio || (data.kind === 'fliq' ? `Original Audio · ${me.username}` : '')).trim(),
-      tagged: Array.isArray(data.tagged) ? data.tagged : [],
-      likes: [],
-      reposts: [],
-      comments: [],
-      views: data.kind === 'fliq' ? 1 : 0,
-      ts: Date.now()
-    };
-    D.posts.unshift(post);
-    post.tagged.forEach(tid => {
-      if (tid !== me.id) notify(tid, me.id, 'tag', `tagged you in a ${post.kind === 'fliq' ? 'FLIQ' : 'post'}.`, post.id);
-    });
-    save();
-    return post;
-  }
-
-  function deletePost(postId) {
-    const me = currentUser();
-    const p = getPost(postId);
-    if (!p || !me || (p.userId !== me.id && me.role !== 'handler')) return false;
-    D.posts = D.posts.filter(x => x.id !== postId);
-    save();
-    return true;
-  }
-
-  function getPost(id) { return D.posts.find(p => p.id === id) || null; }
-
-  function toggleLike(postId) {
-    const me = currentUser(), p = getPost(postId);
-    if (!me || !p) return false;
-    const i = p.likes.indexOf(me.id);
-    if (i >= 0) { p.likes.splice(i, 1); save(); return false; }
-    p.likes.push(me.id);
-    if (p.userId !== me.id) notify(p.userId, me.id, 'like', `liked your ${p.kind === 'fliq' ? 'FLIQ' : 'post'}.`, p.id);
-    save();
-    return true;
-  }
-
-  function toggleRepost(postId) {
-    const me = currentUser(), p = getPost(postId);
-    if (!me || !p) return false;
-    if (!p.reposts) p.reposts = [];
-    const i = p.reposts.indexOf(me.id);
-    if (i >= 0) { p.reposts.splice(i, 1); save(); return false; }
-    p.reposts.push(me.id);
-    if (p.userId !== me.id) notify(p.userId, me.id, 'repost', `reposted your ${p.kind === 'fliq' ? 'FLIQ' : 'post'}.`, p.id);
-    save();
-    return true;
-  }
-
-  function toggleSave(postId) {
-    const me = currentUser();
-    if (!me) return false;
-    if (!me.saved) me.saved = [];
-    const i = me.saved.indexOf(postId);
-    if (i >= 0) { me.saved.splice(i, 1); save(); return false; }
-    me.saved.push(postId);
-    save();
-    return true;
-  }
-
-  function addComment(postId, text) {
-    const me = currentUser(), p = getPost(postId);
-    const t = String(text || '').trim();
-    if (!me || !p || !t) return null;
-    const c = { id: uid('c'), userId: me.id, text: t, ts: Date.now(), likes: [] };
-    p.comments.push(c);
-    if (p.userId !== me.id) notify(p.userId, me.id, 'comment', `commented: "${t.slice(0, 42)}"`, p.id);
-    save();
-    return c;
-  }
-
-  function archivePost(postId) {
-    const me = currentUser();
-    if (!me) return false;
-    if (!me.archived) me.archived = [];
-    const i = me.archived.indexOf(postId);
-    if (i >= 0) me.archived.splice(i, 1);
-    else me.archived.push(postId);
-    save();
-    return true;
-  }
-
-  /* ---------- Stories ---------- */
-  function addStory(data) {
-    const me = currentUser();
-    if (!me) return null;
-    const st = {
-      id: uid('st'),
-      userId: me.id,
-      mediaType: data.mediaType || 'image',
-      mediaSrc: data.mediaSrc || null,
-      seed: data.seed || ('st_' + Date.now()),
-      filter: data.filter || 'none',
-      lens: data.lens || 'none',
-      caption: (data.caption || '').trim(),
-      ts: Date.now(),
-      seenBy: []
-    };
-    D.stories.unshift(st);
-    save();
-    return st;
-  }
-  function markStorySeen(storyId) {
-    const me = currentUser();
-    const st = D.stories.find(s => s.id === storyId);
-    if (!me || !st) return;
-    if (!st.seenBy.includes(me.id)) { st.seenBy.push(me.id); save(); }
-  }
-  function activeStories() {
-    const cutoff = Date.now() - 48 * 3600e3;
-    return D.stories.filter(s => s.ts >= cutoff);
-  }
-
-  /* ---------- Sparks (Twitter / Threads app) ---------- */
-  function createSpark(data) {
-    const me = currentUser();
-    if (!me) return null;
-    const sp = {
-      id: uid('sp'),
-      userId: me.id,
-      text: (data.text || '').trim(),
-      mediaSrc: data.mediaSrc || null,
-      seed: data.seed || null,
-      parentId: data.parentId || null,
-      quoteId: data.quoteId || null,
-      likes: [],
-      resparks: [],
-      poll: data.poll || null,
-      ts: Date.now()
-    };
-    D.sparks.unshift(sp);
-    if (sp.parentId) {
-      const parent = getSpark(sp.parentId);
-      if (parent && parent.userId !== me.id) {
-        notify(parent.userId, me.id, 'comment', `replied on Sparks: "${sp.text.slice(0, 40)}"`, parent.id);
-      }
-    }
-    save();
-    return sp;
-  }
-  function getSpark(id) { return D.sparks.find(s => s.id === id) || null; }
-  function deleteSpark(id) {
-    const me = currentUser(), s = getSpark(id);
-    if (!me || !s || (s.userId !== me.id && me.role !== 'handler')) return false;
-    D.sparks = D.sparks.filter(x => x.id !== id && x.parentId !== id);
-    save();
-    return true;
-  }
-  function toggleSparkLike(id) {
-    const me = currentUser(), s = getSpark(id);
-    if (!me || !s) return false;
-    const i = s.likes.indexOf(me.id);
-    if (i >= 0) { s.likes.splice(i, 1); save(); return false; }
-    s.likes.push(me.id);
-    if (s.userId !== me.id) notify(s.userId, me.id, 'like', 'liked your spark.', s.id);
-    save();
-    return true;
-  }
-  function toggleRespark(id) {
-    const me = currentUser(), s = getSpark(id);
-    if (!me || !s) return false;
-    const i = s.resparks.indexOf(me.id);
-    if (i >= 0) { s.resparks.splice(i, 1); save(); return false; }
-    s.resparks.push(me.id);
-    if (s.userId !== me.id) notify(s.userId, me.id, 'respark', 'resparked your spark.', s.id);
-    save();
-    return true;
-  }
-  function toggleSparkSave(id) {
-    const me = currentUser();
-    if (!me) return false;
-    if (!me.savedSparks) me.savedSparks = [];
-    const i = me.savedSparks.indexOf(id);
-    if (i >= 0) { me.savedSparks.splice(i, 1); save(); return false; }
-    me.savedSparks.push(id);
-    save();
-    return true;
-  }
-  function votePoll(sparkId, optIdx) {
-    const me = currentUser(), s = getSpark(sparkId);
-    if (!me || !s || !s.poll || !s.poll.options[optIdx]) return;
-    s.poll.options.forEach(o => { o.votes = (o.votes || []).filter(id => id !== me.id); });
-    s.poll.options[optIdx].votes.push(me.id);
-    save();
-  }
-
-  /* ---------- Chats (DMs with Per-Chat Themes) ---------- */
-  function getOrCreateThread(otherId) {
-    const me = currentUser();
-    if (!me || !otherId) return null;
-    let th = D.threads.find(t => t.members.includes(me.id) && t.members.includes(otherId));
-    if (!th) {
-      th = { id: uid('th'), members: [me.id, otherId], theme: 'mono', unreadBy: [], messages: [] };
-      D.threads.unshift(th);
-      save();
-    }
-    return th;
-  }
-  function getThread(id) { return D.threads.find(t => t.id === id) || null; }
-  function myThreads() {
-    const me = currentUser();
-    if (!me) return [];
-    return D.threads
-      .filter(t => t.members.includes(me.id))
-      .sort((a, b) => {
-        const ta = a.messages.length ? a.messages[a.messages.length - 1].ts : 0;
-        const tb = b.messages.length ? b.messages[b.messages.length - 1].ts : 0;
-        return tb - ta;
-      });
-  }
-  function unreadChatCount() {
-    const me = currentUser();
-    if (!me) return 0;
-    return D.threads.filter(t => t.members.includes(me.id) && (t.unreadBy || []).includes(me.id)).length;
-  }
-  function sendMessage(threadId, payload) {
-    const me = currentUser(), th = getThread(threadId);
-    if (!me || !th) return null;
-    const msg = {
-      id: uid('m'),
-      from: me.id,
-      text: (payload.text || '').trim(),
-      image: payload.image || null,
-      replyTo: payload.replyTo || null,
-      react: '',
-      ts: Date.now()
-    };
-    th.messages.push(msg);
-    const other = th.members.find(id => id !== me.id);
-    th.unreadBy = other ? [other] : [];
-    save();
-    return msg;
-  }
-  function markThreadRead(threadId) {
-    const me = currentUser(), th = getThread(threadId);
-    if (!me || !th) return;
-    th.unreadBy = (th.unreadBy || []).filter(id => id !== me.id);
-    save();
-  }
-  function setThreadTheme(threadId, themeId) {
-    const th = getThread(threadId);
-    if (!th) return false;
-    th.theme = themeId || 'mono';
-    save();
-    return true;
-  }
-  function reactMessage(threadId, msgId, emoji) {
-    const th = getThread(threadId);
-    if (!th) return;
-    const m = th.messages.find(x => x.id === msgId);
-    if (!m) return;
-    m.react = m.react === emoji ? '' : emoji;
-    save();
-  }
-  function setNote(text) {
-    const me = currentUser();
-    if (!me) return;
-    me.note = String(text || '').trim().slice(0, 60);
-    me.noteTs = me.note ? Date.now() : 0;
-    save();
-  }
-
-  /* ---------- Notifications ---------- */
-  function notify(to, from, type, text, refId) {
-    if (!to || to === from) return;
-    D.notifications.unshift({ id: uid('n'), to, from, type, text, refId: refId || '', ts: Date.now(), read: false });
-    if (D.notifications.length > 200) D.notifications.length = 200;
-  }
-  function myNotifs() {
-    const me = currentUser();
-    if (!me) return [];
-    return D.notifications.filter(n => n.to === me.id);
-  }
-  function unreadNotifCount() {
-    return myNotifs().filter(n => !n.read).length;
-  }
-  function markNotifsRead() {
-    const me = currentUser();
-    if (!me) return;
-    D.notifications.forEach(n => { if (n.to === me.id) n.read = true; });
-    save();
-  }
-
-  /* ---------- Verification & Handler Console (yuuuuvsupport) ---------- */
-  function requestVerification(reason, category) {
-    const me = currentUser();
-    if (!me) return { ok: false, err: 'Please log in first.' };
-    if (me.verified) return { ok: false, err: 'Your account is already verified.' };
-    if (D.verifyRequests.some(r => r.userId === me.id && r.status === 'pending')) {
-      return { ok: false, err: 'You already have a pending verification request.' };
-    }
-    const req = {
-      id: uid('vr'), userId: me.id,
-      reason: String(reason || '').trim(),
-      category: category || 'Creator',
-      status: 'pending',
-      ts: Date.now()
-    };
-    D.verifyRequests.unshift(req);
-    const h = getByUsername('yuuuuvsupport');
-    if (h) notify(h.id, me.id, 'verify_req', 'requested a verification badge.', req.id);
-    save();
-    return { ok: true, req };
-  }
-
-  function pendingRequests() {
-    return (D.verifyRequests || []).filter(r => r.status === 'pending');
-  }
-
-  function myVerifyRequest() {
-    const me = currentUser();
-    if (!me) return null;
-    return (D.verifyRequests || []).find(r => r.userId === me.id) || null;
-  }
-
-  function setBadge(targetId, badge) {
-    const me = currentUser(), t = getUser(targetId);
-    if (!me || me.role !== 'handler' || !t) return false;
-    t.verified = badge || null;
-    const label = badge ? `Granted ${badge} verified badge` : 'Removed verification badge';
-    D.handlerLog.unshift({ id: uid('hl'), by: me.id, target: t.id, action: label, ts: Date.now() });
-    // Close any pending request
-    D.verifyRequests.forEach(r => {
-      if (r.userId === t.id && r.status === 'pending') r.status = badge ? 'approved' : 'denied';
-    });
-    notify(t.id, me.id, 'verify', badge ? `verified your account with a ${badge} badge.` : 'updated your verification badge status.', t.id);
-    save();
-    return true;
-  }
-
-  function resolveRequest(reqId, approve, badge) {
-    const me = currentUser();
-    if (!me || me.role !== 'handler') return false;
-    const r = D.verifyRequests.find(x => x.id === reqId);
-    if (!r) return false;
-    r.status = approve ? 'approved' : 'denied';
-    if (approve) setBadge(r.userId, badge || 'blue');
-    else {
-      D.handlerLog.unshift({ id: uid('hl'), by: me.id, target: r.userId, action: 'Declined verification request', ts: Date.now() });
-      notify(r.userId, me.id, 'verify', 'reviewed your verification request.', r.userId);
-    }
-    save();
-    return true;
-  }
-
-  function trendingTags() {
-    const counts = {};
-    const collect = (txt) => {
-      const m = String(txt || '').match(/#[a-zA-Z0-9_]+/g) || [];
-      m.forEach(tag => { const k = tag.toLowerCase(); counts[k] = (counts[k] || 0) + 1; });
-    };
-    D.posts.forEach(p => collect(p.caption));
-    D.sparks.forEach(s => collect(s.text));
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  }
-
-  load();
-
-  window.Store = {
-    CHAT_THEMES,
-    data: () => D,
-    save, resetAll,
-    getTheme, setTheme,
-    currentId, currentUser, getSession, deviceAccounts,
-    getUser, getByUsername, login, register, switchAccount, logoutCurrent, removeAccount, changePassword, updateProfile,
-    toggleFollow, searchAccounts,
-    createPost, deletePost, getPost, toggleLike, toggleRepost, toggleSave, addComment, archivePost,
-    addStory, markStorySeen, activeStories,
-    createSpark, getSpark, deleteSpark, toggleSparkLike, toggleRespark, toggleSparkSave, votePoll,
-    getOrCreateThread, getThread, myThreads, unreadChatCount, sendMessage, markThreadRead, setThreadTheme, reactMessage, setNote,
-    myNotifs, unreadNotifCount, markNotifsRead,
-    requestVerification, pendingRequests, myVerifyRequest, setBadge, resolveRequest,
-    trendingTags
-  };
-})();
+    if (getByUsername(clean)) return { ok: false, err: 'That u

@@ -3,35 +3,58 @@
   'use strict';
   const { $, $$, avatarHTML, hydrate, toast, haptic } = U;
 
-  // Pager index: 0 = Chats, 1 = Home (default), 2 = Search/Explore, 3 = FLIQ
-  const PAGES = ['inbox', 'home', 'explore', 'reels'];
-  let curIndex = 1;
+  // Pager index: 0 = Home, 1 = FLIQ, 2 = Chats, 3 = Search, 4 = Profile
+  const PAGES = ['home', 'reels', 'inbox', 'explore', 'profile'];
+  const STEP_PCT = 100 / PAGES.length; // 20%
+  let curIndex = 0;
   let deferredInstall = null;
 
   function renderTabbar() {
     const nav = $('#tabbar');
     const me = Store.currentUser();
     if (!nav || !me) return;
+    const unreadDm = Store.unreadChatCount();
     nav.innerHTML = `
-      <button class="tab ${curIndex === 1 ? 'active' : ''}" data-go="1" aria-label="Home">
-        ${Ic(curIndex === 1 ? 'homeFill' : 'home', 24)}
+      <button class="tab ${curIndex === 0 ? 'active' : ''}" data-go="0" aria-label="Home">
+        ${Ic(curIndex === 0 ? 'homeFill' : 'home', 24)}
       </button>
-      <button class="tab ${curIndex === 2 ? 'active' : ''}" data-go="2" aria-label="Search">
-        ${Ic(curIndex === 2 ? 'searchFill' : 'search', 24)}
+      <button class="tab ${curIndex === 1 ? 'active' : ''}" data-go="1" aria-label="FLIQ">
+        ${Ic(curIndex === 1 ? 'fliqFill' : 'fliq', 24)}
       </button>
-      <button class="tab" id="tabCreate" aria-label="Create">
-        ${Ic('plusSq', 25)}
+      <button class="tab ${curIndex === 2 ? 'active' : ''}" data-go="2" aria-label="Chats" style="position:relative">
+        ${Ic('dm', 23, curIndex === 2 ? 2.4 : 1.85)}
+        ${unreadDm ? `<span class="icon-badge" style="top:8px;right:calc(50% - 17px)">${unreadDm > 9 ? '9+' : unreadDm}</span>` : ''}
       </button>
-      <button class="tab ${curIndex === 3 ? 'active' : ''}" data-go="3" aria-label="FLIQ">
-        ${Ic(curIndex === 3 ? 'fliqFill' : 'fliq', 24)}
+      <button class="tab ${curIndex === 3 ? 'active' : ''}" data-go="3" aria-label="Search">
+        ${Ic(curIndex === 3 ? 'searchFill' : 'search', 24)}
       </button>
-      <button class="tab" id="tabProfile" aria-label="Profile">
-        <span class="tab-av">${avatarHTML(me, { size: 'xs' })}</span>
+      <button class="tab ${curIndex === 4 ? 'active' : ''}" id="tabProfile" aria-label="Profile">
+        <span class="tab-av" style="${curIndex === 4 ? 'box-shadow:0 0 0 2px var(--text)' : ''}">${avatarHTML(me, { size: 'xs' })}</span>
       </button>`;
     hydrate(nav);
 
     $$('[data-go]', nav).forEach(b => b.onclick = () => goTo(Number(b.dataset.go)));
-    $('#tabCreate', nav).onclick = () => CreateView.open('post');
+
+    // Render handler impersonation banner if active
+    const banner = $('#handlerBanner');
+    const appRoot = $('#appRoot');
+    if (banner) {
+      if (Store.isImpersonating()) {
+        banner.classList.remove('hidden');
+        if (appRoot) appRoot.classList.add('has-handler-banner');
+        banner.innerHTML = `<span>${Ic('shield', 13)} Handler mode · Using @${U.esc(me.username)}</span><button id="exitImpBtn">Return to @yuuuuvsupport</button>`;
+        $('#exitImpBtn', banner).onclick = () => {
+          Store.exitImpersonation();
+          U.closeAllOverlays();
+          refreshAll();
+          toast('Returned to @yuuuuvsupport');
+        };
+      } else {
+        banner.classList.add('hidden');
+        if (appRoot) appRoot.classList.remove('has-handler-banner');
+        banner.innerHTML = '';
+      }
+    }
 
     // Profile tap -> open profile; long-press -> instant multi-account switcher!
     const profBtn = $('#tabProfile', nav);
@@ -50,18 +73,23 @@
     profBtn.addEventListener('pointerleave', clearLP);
     profBtn.onclick = () => {
       if (lpFired) return;
-      ProfileView.open(me.id);
+      goTo(4);
     };
   }
 
   function goTo(index, instant) {
     index = Math.max(0, Math.min(PAGES.length - 1, index));
     curIndex = index;
+    // Pause FLIQ music automatically when leaving FLIQ page
+    if (index !== 1 && window.YuMusic && YuMusic.isPlaying()) {
+      YuMusic.stop();
+    }
     const pager = $('#pager');
     if (!pager) return;
     if (instant) pager.classList.add('dragging');
-    pager.style.transform = `translate3d(${-index * 25}%, 0, 0)`;
+    pager.style.transform = `translate3d(${-index * STEP_PCT}%, 0, 0)`;
     if (instant) { void pager.offsetWidth; pager.classList.remove('dragging'); }
+    if (index === 4 && window.ProfileView && ProfileView.renderInline) ProfileView.renderInline();
     renderTabbar();
   }
 
@@ -102,8 +130,8 @@
       // Edge resistance
       let eff = dx;
       if ((curIndex === 0 && dx > 0) || (curIndex === PAGES.length - 1 && dx < 0)) eff = dx * 0.25;
-      const basePct = -curIndex * 25;
-      const deltaPct = (eff / w) * 25;
+      const basePct = -curIndex * STEP_PCT;
+      const deltaPct = (eff / w) * STEP_PCT;
       pager.style.transform = `translate3d(${basePct + deltaPct}%, 0, 0)`;
     }, { passive: true });
 
@@ -128,19 +156,23 @@
 
   function refreshAll() {
     if (!Store.currentUser()) return;
-    InboxView.render();
     HomeView.render();
-    ExploreView.render();
     ReelsView.render();
+    InboxView.render();
+    ExploreView.render();
+    if (window.ProfileView && ProfileView.renderInline) ProfileView.renderInline();
     renderTabbar();
   }
 
   function handleDeepLink() {
     const h = (location.hash || '').replace(/^#/, '');
     if (!h) return;
-    if (h === 'fliq') goTo(3, true);
-    else if (h === 'chats') goTo(0, true);
+    if (h === 'fliq') goTo(1, true);
+    else if (h === 'chats') goTo(2, true);
+    else if (h === 'search') goTo(3, true);
+    else if (h === 'profile') goTo(4, true);
     else if (h === 'sparks') SparksView.open();
+    else if (h === 'demo' || h === 'india') DemoView.open('ig');
     else if (h.startsWith('user/')) {
       const u = Store.getByUsername(h.slice(5));
       if (u) ProfileView.open(u.id);
@@ -172,13 +204,21 @@
     initPagerSwipe();
     registerSW();
 
+    // Daily India feed refresh (populates Comedy FLIQs & Civic/Comedy Sparks)
+    if (window.FeedSync) {
+      const synced = FeedSync.autoCheckDaily();
+      if (synced && (synced.igAdded || synced.xAdded)) {
+        setTimeout(() => toast(`India feed updated: +${synced.igAdded} FLIQs & +${synced.xAdded} Sparks`), 2200);
+      }
+    }
+
     // Animated boot splash: y -> yuuuuv, then fade cleanly into app or login
     const boot = $('#boot');
     setTimeout(() => {
       if (Store.currentUser()) {
         AuthView.hide();
         refreshAll();
-        goTo(1, true);
+        goTo(0, true);
         handleDeepLink();
       } else {
         AuthView.show('login');
